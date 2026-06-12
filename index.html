@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- SWAP: Update page title with Voltaic branding -->
+<title>Voltaic — Rep Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<style>
+/*
+  SWAP: Replace CSS variables below with Voltaic brand colors.
+  Only the PORTAL CHROME rebrands — legal PDFs stay PLC navy/gold.
+  Current values are placeholder blues (same as EnergyPure).
+*/
+:root{
+  --brand:#305E94; --brand-deep:#1F4368; --brand-light:#5B9BD0; --brand-soft:#E7F0F8;
+  --accent:#CC8A29; --accent-soft:#F6ECD6;
+  --ink:#16314B; --muted:#5E7488; --cream:#F3F7FB; --text:#16314B;
+  --border:#DBE5F0; --shadow:0 2px 12px rgba(22,49,75,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hanken Grotesk',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+header{background:radial-gradient(700px 320px at 12% -40%,var(--brand-soft),transparent 60%),radial-gradient(600px 300px at 100% -30%,var(--accent-soft),transparent 55%),#fff;color:var(--ink);padding:26px 40px 24px;margin-bottom:32px;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),#e2c97a,var(--accent));}
+.hdr-row{display:flex;align-items:center;gap:16px;max-width:640px;margin:0 auto;}
+.hdr-logo{height:48px;width:auto;display:block;}
+.hdr-text{flex:1;}
+/* SWAP: Update firm-name text color to Voltaic brand deep if different */
+.firm-name{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.01em;color:var(--brand-deep);}
+.page-title{font-size:13px;color:var(--muted);margin-top:2px;}
+.contact-bar{font-size:11px;color:var(--muted);opacity:0.8;margin-top:6px;}
+.powered{font-size:10px;color:var(--accent);letter-spacing:0.04em;margin-top:4px;font-weight:600;}
+.page-wrap{max-width:640px;margin:0 auto;padding:0 20px 60px;}
+.steps-wrap{display:flex;align-items:center;margin-bottom:28px;}
+.step{display:flex;flex-direction:column;align-items:center;flex:1;}
+.step-circle{width:32px;height:32px;border-radius:50%;background:#ddd;color:#999;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
+.step-circle.active{background:var(--brand);color:white;}
+.step-circle.done{background:var(--accent);color:white;}
+.step-label{font-size:10px;color:var(--muted);margin-top:4px;text-align:center;letter-spacing:0.03em;}
+.step-line{flex:1;height:2px;background:#ddd;margin:0 4px;margin-bottom:18px;transition:background 0.3s;}
+.step-line.done{background:var(--accent);}
+.card{background:white;border-radius:8px;box-shadow:var(--shadow);border:1px solid var(--border);padding:32px;margin-bottom:20px;}
+.card-title{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;color:var(--brand-deep);margin-bottom:6px;}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.5;}
+.option-grid{display:grid;gap:12px;}
+.option-grid.two{grid-template-columns:1fr 1fr;}
+@media(max-width:480px){.option-grid.two{grid-template-columns:1fr;}}
+.option-card{border:2px solid var(--border);border-radius:8px;padding:18px 20px;cursor:pointer;transition:all 0.2s;background:white;text-align:left;font-family:inherit;width:100%;display:flex;align-items:center;gap:14px;}
+.option-card:hover{border-color:var(--accent);background:var(--accent-soft);}
+.option-card.selected{border-color:var(--brand);background:var(--brand-soft);}
+.option-badge{width:42px;height:42px;border-radius:9px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.option-badge img{width:100%;height:100%;object-fit:contain;}
+.option-badge .initial{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;color:var(--brand);}
+.option-icon{font-size:24px;}
+.option-body{flex:1;}
+.option-title{font-size:15px;font-weight:600;color:var(--brand-deep);margin-bottom:3px;}
+.option-sub{font-size:12px;color:var(--muted);}
+.field-group{margin-bottom:16px;}
+.field-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:5px;display:block;}
+.req{color:#c0392b;}
+.field-input{width:100%;font-family:inherit;font-size:14px;color:var(--text);background:white;border:1px solid var(--border);border-radius:4px;padding:10px 12px;outline:none;transition:border-color 0.15s;}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(204,138,41,0.12);}
+.field-input.error{border-color:#c0392b;}
+.field-row{display:grid;gap:14px;}
+.field-row.two{grid-template-columns:1fr 1fr;}
+.field-row.three{grid-template-columns:1fr 1fr 1fr;}
+@media(max-width:500px){.field-row.two,.field-row.three{grid-template-columns:1fr;}}
+.dollar-wrap{position:relative;}
+.dollar-wrap::before{content:'$';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+.dollar-wrap .field-input{padding-left:24px;}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.btn-row{display:flex;gap:10px;margin-top:20px;}
+.next-btn{flex:1;background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:white;border:none;padding:13px;border-radius:6px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 3px 10px rgba(48,94,148,0.25);}
+.next-btn:hover{transform:translateY(-1px);}
+.next-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.back-btn{background:transparent;color:var(--muted);border:1px solid var(--border);padding:13px 20px;border-radius:6px;font-family:inherit;font-size:14px;cursor:pointer;transition:all 0.2s;}
+.back-btn:hover{border-color:var(--brand);color:var(--brand);}
+.result-card{display:none;background:white;border-radius:8px;box-shadow:var(--shadow);border:2px solid var(--accent);padding:28px;margin-bottom:20px;}
+.result-card.active{display:block;}
+.result-title{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;color:var(--brand-deep);margin-bottom:6px;}
+.result-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.client-summary{background:var(--brand-soft);border-radius:6px;padding:14px 16px;font-size:13px;line-height:1.8;margin-bottom:20px;color:var(--text);}
+.client-summary strong{color:var(--brand-deep);}
+.link-section{margin-bottom:16px;}
+.link-section-title{font-size:12px;font-weight:600;color:var(--brand-deep);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.link-box{background:var(--brand-soft);border:1px solid var(--brand-light);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--brand-deep);word-break:break-all;margin-bottom:10px;font-family:monospace;line-height:1.5;}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.copy-btn{flex:1;min-width:80px;background:var(--brand);color:white;border:none;padding:10px 12px;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;text-align:center;}
+.copy-btn:hover{background:var(--brand-deep);}
+.copy-btn.copied{background:#2d6a4f;}
+.sms-btn,.email-btn{flex:1;min-width:80px;background:transparent;color:var(--brand);border:1px solid var(--brand);padding:10px 12px;border-radius:6px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;}
+.sms-btn:hover,.email-btn:hover{background:rgba(48,94,148,0.05);}
+.new-btn{width:100%;margin-top:16px;background:transparent;color:var(--muted);border:1px solid var(--border);padding:11px;border-radius:6px;font-family:inherit;font-size:13px;cursor:pointer;transition:all 0.2s;}
+.new-btn:hover{border-color:var(--brand);color:var(--brand);}
+.pin-wrap{display:none;margin-top:16px;}
+.pin-wrap.visible{display:block;}
+.pin-input{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:0.3em;color:var(--brand-deep);text-align:center;border:2px solid var(--border);border-radius:6px;padding:10px 16px;width:160px;outline:none;transition:border-color 0.15s;background:white;}
+.pin-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(204,138,41,0.12);}
+.pin-error{color:#c0392b;font-size:12.5px;margin-top:6px;display:none;}
+.pin-error.active{display:block;}
+.pin-confirm-btn{background:var(--brand);color:white;border:none;padding:10px 24px;border-radius:6px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-left:10px;transition:background 0.2s;vertical-align:top;}
+.pin-confirm-btn:hover{background:var(--brand-deep);}
+.pp-divider{border-top:1px solid var(--border);margin-top:20px;padding-top:20px;}
+.doc-note{font-size:11px;color:var(--muted);margin-top:8px;font-style:italic;}
+
+/* Hidden Netlify detection form */
+.netlify-hidden{display:none;}
+</style>
+</head>
+<body>
+
+<!-- Hidden Netlify detection form -->
+<form name="voltaic-rep-detect" netlify netlify-honeypot="bot-field" class="netlify-hidden">
+  <input name="bot-field"><input name="pin">
+</form>
+
+<header>
+  <div class="hdr-row">
+    <img class="hdr-logo" src="data:image/png;base64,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" alt="Voltaic" style="height:48px;width:auto;border-radius:50%;">
+    <div class="hdr-text">
+      <!-- SWAP: Update firm-name to "Voltaic Enterprises" or preferred name -->
+      <div class="firm-name">Voltaic Enterprises</div>
+      <div class="page-title">Dealer Rep Portal — Send Client Documents</div>
+      <div class="contact-bar">For internal rep use only · 313-635-3709</div>
+      <div class="powered">Powered by Pioneer Legal Consulting, LLC</div>
+    </div>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <div class="steps-wrap">
+    <div class="step"><div class="step-circle active" id="sc1">1</div><div class="step-label">Dealer</div></div>
+    <div class="step-line" id="sl1"></div>
+    <div class="step"><div class="step-circle" id="sc2">2</div><div class="step-label">Language</div></div>
+    <div class="step-line" id="sl2"></div>
+    <div class="step"><div class="step-circle" id="sc3">3</div><div class="step-label">Client Info</div></div>
+    <div class="step-line" id="sl3"></div>
+    <div class="step"><div class="step-circle" id="sc4">4</div><div class="step-label">Send Links</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card" id="step1">
+    <div class="card-title">Which dealer are you with?</div>
+    <div class="card-sub">Select your dealer and enter your PIN. This routes signed documents to the correct folder.</div>
+    <div class="option-grid" id="subdealer-grid"></div>
+    <div class="pin-wrap" id="pin-wrap">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Enter Your PIN</div>
+      <div style="display:flex;align-items:center;">
+        <input class="pin-input" type="password" id="pin-input" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') confirmPIN()">
+        <button class="pin-confirm-btn" onclick="confirmPIN()">Confirm</button>
+      </div>
+      <div class="pin-error" id="pin-error">Incorrect PIN. Please try again.</div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);font-style:italic;">Additional dealers will appear here as they are added.</div>
+    <div class="btn-row"><button class="next-btn" id="s1next" disabled onclick="goStep(2)">Next →</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card" id="step2" style="display:none;">
+    <div class="card-title">Document Language</div>
+    <div class="card-sub">Select the language for the client-facing documents.</div>
+    <div class="option-grid two">
+      <div class="option-card" onclick="selectLang('en',this)" role="button" tabindex="0">
+        <div class="option-icon">🇺🇸</div><div class="option-body"><div class="option-title">English</div><div class="option-sub">Standard documents</div></div>
+      </div>
+      <div class="option-card" onclick="selectLang('es',this)" role="button" tabindex="0">
+        <div class="option-icon">🇲🇽</div><div class="option-body"><div class="option-title">Español</div><div class="option-sub">Documentos en español</div></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="back-btn" onclick="goStep(1)">← Back</button>
+      <button class="next-btn" id="s2next" disabled onclick="goStep(3)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card" id="step3" style="display:none;">
+    <div class="card-title">Client Information</div>
+    <div class="card-sub">Fill in the client's details. These will be pre-populated in the document links.</div>
+    <div class="field-row two">
+      <div class="field-group"><label class="field-label">First Name <span class="req">*</span></label><input class="field-input" type="text" id="cf" placeholder="First name"></div>
+      <div class="field-group"><label class="field-label">Last Name <span class="req">*</span></label><input class="field-input" type="text" id="cl" placeholder="Last name"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Co-Client Name (if applicable)</label><input class="field-input" type="text" id="cc" placeholder="Full name of co-client"></div>
+    <div class="field-group"><label class="field-label">Home Address with Solar <span class="req">*</span></label><input class="field-input" type="text" id="addr" placeholder="Street address"></div>
+    <div class="field-row three">
+      <div class="field-group"><label class="field-label">City <span class="req">*</span></label><input class="field-input" type="text" id="cty" placeholder="City"></div>
+      <div class="field-group"><label class="field-label">State <span class="req">*</span></label><input class="field-input" type="text" id="st" placeholder="State" maxlength="2"></div>
+      <div class="field-group"><label class="field-label">ZIP <span class="req">*</span></label><input class="field-input" type="text" id="zp" placeholder="ZIP" maxlength="10"></div>
+    </div>
+    <div class="field-row two">
+      <div class="field-group"><label class="field-label">Client Phone</label><input class="field-input" type="tel" id="cp" placeholder="(555) 555-5555"></div>
+      <div class="field-group"><label class="field-label">Client Email</label><input class="field-input" type="email" id="ce" placeholder="client@email.com"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Service Fee <span class="req">*</span></label><div class="dollar-wrap" style="max-width:200px;"><input class="field-input" type="text" id="fee" placeholder="0.00"></div></div>
+    <div class="field-group"><label class="field-label">Your Name (Rep) <span class="req">*</span></label><input class="field-input" type="text" id="rn" placeholder="Rep full name"></div>
+
+    <hr class="divider">
+    <div class="field-group">
+      <label class="field-label">Documents to Send <span class="req">*</span></label>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:white;font-size:14px;">
+          <input type="checkbox" id="doc_contract" checked style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer;">
+          <span>📄 Client Services Agreement (PLC)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:white;font-size:14px;">
+          <input type="checkbox" id="doc_lor" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer;">
+          <span>📋 Letter of Representation (LOR) — Post-Payment</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:white;font-size:14px;">
+          <input type="checkbox" id="doc_vis" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer;">
+          <span>📝 Intake / VIS — Post-Payment</span>
+        </label>
+      </div>
+      <div class="doc-note">LOR and VIS are for post-payment sends only. The Client Services Agreement is for initial signing.</div>
+    </div>
+    <div class="btn-row">
+      <button class="back-btn" onclick="goStep(2)">← Back</button>
+      <button class="next-btn" onclick="generate()">Generate Links →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="result-card" id="step4">
+    <div class="result-title">✅ Document Link(s) Ready</div>
+    <div class="result-sub">Share these links with the client via text or email.</div>
+    <div class="client-summary" id="summary"></div>
+    <div class="link-section" id="main-link-section">
+      <div class="link-section-title">📄 Client Services Agreement</div>
+      <div class="link-box" id="main-link"></div>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-main" onclick="copyL('main')">📋 Copy</button>
+        <a class="sms-btn" id="sms-main" href="#">💬 Text</a>
+        <a class="email-btn" id="email-main" href="#">✉️ Email</a>
+      </div>
+    </div>
+    <button class="new-btn" onclick="reset()">+ Prepare Another Client</button>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// Voltaic Rep Portal — generates prefilled, PIN-routed links
+// ============================================================
+
+// SWAP: Replace these BASE URLs with the Voltaic Netlify site URLs
+// after repos are set up and deployed.
+// Rep tool lives in a separate repo (voltaic-rep or similar).
+// Client signing pages live at voltaic-client.netlify.app (or your chosen name).
+const BASE = 'https://voltaic-client.netlify.app';     // e.g. https://voltaic-client.netlify.app
+const VIS_BASE = 'https://voltaic-client.netlify.app/vis.html';  // e.g. https://voltaic-client.netlify.app/vis.html
+
+// ---- DEALER ROSTER -------------------------------------------------------
+// To add a dealer/subdealer: add an entry here with the PIN and name.
+// The PIN must match an entry in DEALERS in the backend .gs file.
+// Keep the structure flexible — subdealers can be added later as config entries.
+//
+// SWAP: Replace the placeholder PIN with the actual Voltaic HQ PIN.
+// SWAP: Update name and sub text.
+const SUBDEALERS = {
+  '0000': {
+    key:'hq',
+    name:'Voltaic Enterprises',
+    sub:'Voltaic direct clients',
+    logo:'',          // SWAP: insert Voltaic logo data-URI here if available
+    adminEmails:[]
+  }
+
+  // ---- Future subdealers ----
+  // 'SUBDEALER_PIN': {
+  //   key:'subkey',
+  //   name:'Subdealer Name',
+  //   sub:'Subdealer description',
+  //   logo:'',
+  //   adminEmails:[]
+  // }
+};
+// --------------------------------------------------------------------------
+
+let pin=null, sd=null, lang=null;
+
+function initRoster(){
+  const grid=document.getElementById('subdealer-grid');
+  grid.innerHTML='';
+  Object.keys(SUBDEALERS).forEach(function(p){
+    const d=SUBDEALERS[p];
+    const card=document.createElement('div');
+    card.className='option-card';
+    card.setAttribute('role','button');
+    card.tabIndex=0;
+    const badge = d.logo
+      ? '<div class="option-badge"><img src="'+d.logo+'" alt=""></div>'
+      : '<div class="option-badge"><span class="initial">'+d.name.charAt(0)+'</span></div>';
+    card.innerHTML = badge + '<div class="option-body"><div class="option-title">'+d.name+'</div><div class="option-sub">'+d.sub+'</div></div>';
+    card.onclick=function(){ selectSubdealer(p,card); };
+    grid.appendChild(card);
+  });
+}
+
+function goStep(n){
+  [1,2,3].forEach(i=>{const el=document.getElementById('step'+i);if(el)el.style.display='none';});
+  const next=document.getElementById('step'+n);if(next)next.style.display='block';
+  [1,2,3,4].forEach(i=>{const c=document.getElementById('sc'+i);if(!c)return;
+    if(i<n){c.className='step-circle done';c.textContent='✓';}
+    else if(i===n){c.className='step-circle active';c.textContent=i;}
+    else{c.className='step-circle';c.textContent=i;}});
+  [1,2,3].forEach(i=>{const l=document.getElementById('sl'+i);if(l)l.className=i<n?'step-line done':'step-line';});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectSubdealer(p,el){
+  pin=p; sd=SUBDEALERS[p];
+  document.querySelectorAll('#step1 .option-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('pin-wrap').classList.add('visible');
+  document.getElementById('pin-input').value='';
+  document.getElementById('pin-error').classList.remove('active');
+  document.getElementById('s1next').disabled=true;
+  setTimeout(()=>document.getElementById('pin-input').focus(),100);
+}
+
+function confirmPIN(){
+  const entered=document.getElementById('pin-input').value.trim();
+  if(entered===pin){
+    document.getElementById('pin-error').classList.remove('active');
+    document.getElementById('pin-input').style.borderColor='#2d6a4f';
+    document.getElementById('s1next').disabled=false;
+  } else {
+    document.getElementById('pin-error').classList.add('active');
+    document.getElementById('pin-input').value='';
+    document.getElementById('s1next').disabled=true;
+  }
+}
+
+function selectLang(v,el){
+  lang=v;
+  document.querySelectorAll('#step2 .option-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('s2next').disabled=false;
+}
+
+function g(id){return (document.getElementById(id)||{}).value||'';}
+
+function generate(){
+  const sendContract=document.getElementById('doc_contract').checked;
+  const sendLOR=document.getElementById('doc_lor').checked;
+  const sendVIS=document.getElementById('doc_vis').checked;
+  if(!sendContract && !sendLOR && !sendVIS){ alert('Select at least one document to send.'); return; }
+
+  const req = sendContract ? ['cf','cl','addr','cty','st','zp','fee','rn'] : ['cf','cl','addr','cty','st','zp','rn'];
+  let ok=true;
+  req.forEach(id=>{const el=document.getElementById(id);if(el&&!el.value.trim()){el.classList.add('error');ok=false;}else if(el){el.classList.remove('error');}});
+  if(!ok){ alert('Please complete all required fields.'); return; }
+
+  const first=g('cf').trim(), last=g('cl').trim(), co=g('cc').trim();
+  const addr=g('addr').trim(), city=g('cty').trim(), state=g('st').trim(), zip=g('zp').trim();
+  const fee=g('fee').trim(), rep=g('rn').trim();
+  const phone=g('cp').trim(), email=g('ce').trim();
+  const name=co?`${first} ${last} & ${co}`:`${first} ${last}`;
+  const isEs=(lang==='es');
+
+  document.getElementById('summary').innerHTML=
+    `<strong>Client:</strong> ${name}<br>`+
+    `<strong>Address:</strong> ${addr}, ${city}, ${state} ${zip}<br>`+
+    `<strong>Service Fee:</strong> $${fee}<br>`+
+    `<strong>Language:</strong> ${isEs?'Spanish / Español':'English'}<br>`+
+    `<strong>Dealer:</strong> ${sd.name}<br>`+
+    `<strong>Rep:</strong> ${rep}`;
+
+  const langCode = isEs ? 'es' : 'en';
+
+  // CONTRACT
+  if(sendContract){
+    const cBase = isEs ? BASE+'/es/index.html' : BASE+'/index.html';
+    const cp=new URLSearchParams({pin:pin,lang:langCode,client_names:name,home_address:addr,city:city,state:state,zip:zip,service_fee:'$'+fee,rep_name:rep,client_email:email||'',client_phone:phone||'',prefilled:'1'});
+    const link=cBase+'?'+cp.toString();
+    document.getElementById('main-link-section').style.display='block';
+    document.getElementById('main-link').textContent=link;
+    setButtons('main',link,first,name,rep,phone,email,'Client Services Agreement',isEs);
+  } else {
+    document.getElementById('main-link-section').style.display='none';
+  }
+
+  // LOR
+  injectResult('lor','📋 Letter of Representation', sendLOR, function(){
+    const lorBase=isEs?BASE+'/es/lor.html':BASE+'/lor.html';
+    const p=new URLSearchParams({pin:pin,lang:langCode,client_name:name,client_address:addr+', '+city+', '+state+' '+zip,client_email:email||'',client_phone:phone||'',rep_name:rep,prefilled:'1'});
+    return lorBase+'?'+p.toString();
+  }, first,name,rep,phone,email,'Letter of Representation',isEs);
+
+  // VIS / Intake
+  injectResult('vis','📝 Intake / VIS', sendVIS, function(){
+    const p=new URLSearchParams({pin:pin,lang:langCode,full_name:name,property_address:addr+', '+city+', '+state+' '+zip,email:email||'',phone:phone||'',rep_name:rep,prefilled:'1'});
+    return VIS_BASE+'?'+p.toString();
+  }, first,name,rep,phone,email,'Intake / VIS',isEs);
+
+  goStep(4);
+}
+
+function injectResult(pfx,title,show,linkFn,first,name,rep,phone,email,doc,isEs){
+  let res=document.getElementById(pfx+'-result');
+  if(!show){ if(res)res.style.display='none'; return; }
+  if(!res){
+    res=document.createElement('div');
+    res.id=pfx+'-result'; res.className='pp-divider';
+    res.innerHTML='<div class="link-section"><div class="link-section-title">'+title+'</div>'+
+      '<div class="link-box" id="'+pfx+'-link"></div>'+
+      '<div class="action-row"><button class="copy-btn" id="copy-'+pfx+'" onclick="copyL(\''+pfx+'\')">📋 Copy</button>'+
+      '<a class="sms-btn" id="sms-'+pfx+'" href="#">💬 Text</a>'+
+      '<a class="email-btn" id="email-'+pfx+'" href="#">✉️ Email</a></div></div>';
+    document.getElementById('step4').insertBefore(res, document.querySelector('#step4 .new-btn'));
+  }
+  res.style.display='block';
+  const link=linkFn();
+  document.getElementById(pfx+'-link').textContent=link;
+  setButtons(pfx,link,first,name,rep,phone,email,doc,isEs);
+}
+
+function setButtons(pfx,link,first,name,rep,phone,email,doc,isEs){
+  const msg=isEs?`Hola ${first}, Pioneer Legal Consulting ha preparado su documento. Por favor revíselo y fírmelo: ${link}`:`Hi ${first}, Pioneer Legal Consulting has prepared your ${doc}. Please review and sign here: ${link}`;
+  const subj=isEs?`Su Documento – Pioneer Legal Consulting`:`Your ${doc} – Pioneer Legal Consulting`;
+  const body=isEs?`Estimado/a ${first},\n\nSu documento está listo para revisar y firmar:\n\n${link}\n\nPreguntas: 313-635-3709\n\n${rep}\nPioneer Legal Consulting, LLC`:`Dear ${first},\n\nYour ${doc} is ready for signature:\n\n${link}\n\nQuestions? Call 313-635-3709.\n\n${rep}\nPioneer Legal Consulting, LLC`;
+  const s=document.getElementById('sms-'+pfx), e=document.getElementById('email-'+pfx);
+  if(s) s.href=phone?`sms:${phone.replace(/\D/g,'')}?body=${encodeURIComponent(msg)}`:`sms:?body=${encodeURIComponent(msg)}`;
+  if(e) e.href=email?`mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+function copyL(pfx){
+  const txt=document.getElementById(pfx+'-link').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.getElementById('copy-'+pfx);
+    btn.textContent='✅ Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 Copy';btn.classList.remove('copied');},2500);
+  });
+}
+
+function reset(){
+  pin=null; sd=null; lang=null;
+  document.getElementById('step4').classList.remove('active');
+  document.getElementById('step4').style.display='none';
+  document.querySelectorAll('.option-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('pin-wrap').classList.remove('visible');
+  document.getElementById('s1next').disabled=true;
+  document.getElementById('s2next').disabled=true;
+  ['cf','cl','cc','addr','cty','st','zp','fee','rn','cp','ce'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.classList.remove('error');}});
+  ['lor','vis'].forEach(p=>{const r=document.getElementById(p+'-result');if(r)r.style.display='none';});
+  document.getElementById('doc_contract').checked=true;
+  document.getElementById('doc_lor').checked=false;
+  document.getElementById('doc_vis').checked=false;
+  goStep(1);
+}
+
+initRoster();
+</script>
+</body>
+</html>
